@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberType // Neon Typing Speed Trainer & Arcade</title>
+  <meta name="description" content="Improve your typing speed and accuracy with English words and special characters. Featuring classic typing tests and falling words arcade game in an interactive visual cyber-neon environment.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts for Modern Cyberpunk Aesthetics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="cyber-scanlines"></div>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="neon-text-blue">CYBER</span><span class="neon-text-pink">TYPE</span>
+        <span class="version">v1.2.0</span>
+      </div>
+      
+      <div class="header-controls">
+        <button id="sound-toggle" class="control-btn pulse-blue" title="Toggle mechanical keyboard sound effects">
+          <span class="icon">🔊</span> Sounds: ON
+        </button>
+        <button id="theme-toggle" class="control-btn" title="Toggle Neon Accents">
+          <span class="icon">🎨</span> Theme: Cyber
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation/Mode Selector -->
+    <nav class="mode-navigation">
+      <button id="mode-classic-btn" class="nav-tab active">
+        <span class="tab-icon">⚡</span> Speed Test
+      </button>
+      <button id="mode-arcade-btn" class="nav-tab">
+        <span class="tab-icon">🕹️</span> Symbol Arcade
+      </button>
+      <button id="mode-stats-btn" class="nav-tab">
+        <span class="tab-icon">📊</span> Performance Matrix
+      </button>
+    </nav>
+
+    <!-- Main Game Board -->
+    <main class="game-board">
+      
+      <!-- GAME MODE 1: CLASSIC SPEED TEST -->
+      <section id="classic-game-section" class="game-section active-section">
+        <div class="settings-card glass-panel">
+          <div class="setting-group">
+            <label>Mode Category</label>
+            <div class="btn-group" id="difficulty-select">
+              <button class="select-chip active" data-type="words">Words Only</button>
+              <button class="select-chip" data-type="mixed">Words & Symbols</button>
+              <button class="select-chip" data-type="code">Programmer Specs</button>
+            </div>
+          </div>
+          <div class="setting-group">
+            <label>Time Duration</label>
+            <div class="btn-group" id="time-select">
+              <button class="select-chip" data-time="15">15s</button>
+              <button class="select-chip active" data-time="30">30s</button>
+              <button class="select-chip" data-time="60">60s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Statistics Panel -->
+        <div class="stats-panel glass-panel">
+          <div class="stat-box">
+            <span class="stat-val neon-text-blue" id="live-wpm">0</span>
+            <span class="stat-lbl">WPM</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val neon-text-pink" id="live-accuracy">100%</span>
+            <span class="stat-lbl">Accuracy</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val neon-text-purple" id="live-timer">30</span>
+            <span class="stat-lbl">Time Left</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="live-cpm">0</span>
+            <span class="stat-lbl">CPM</span>
+          </div>
+        </div>
+
+        <!-- Classic Typing Interface -->
+        <div class="typing-container glass-panel" id="classic-typing-area">
+          <!-- Text wrapper where words and current letters highlight -->
+          <div id="words-wrapper" class="words-container"></div>
+          
+          <!-- Caret input buffer -->
+          <input type="text" id="words-input" class="hidden-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+          
+          <div class="focus-alert">
+            <p>Click here to start typing</p>
+          </div>
+        </div>
+
+        <button id="reset-classic-btn" class="action-btn">
+          <span>🔄 Restart Test</span>
+        </button>
+      </section>
+
+      <!-- GAME MODE 2: FALLING SYMBOLS ARCADE -->
+      <section id="arcade-game-section" class="game-section">
+        <div class="arcade-grid">
+          <div class="arcade-stats glass-panel">
+            <div class="arcade-stat-box">
+              <div class="stat-header">Score</div>
+              <div class="stat-body neon-text-blue" id="arcade-score">000000</div>
+            </div>
+            <div class="arcade-stat-box">
+              <div class="stat-header">Multiplier</div>
+              <div class="stat-body neon-text-pink" id="arcade-multiplier">1.0x</div>
+            </div>
+            <div class="arcade-stat-box">
+              <div class="stat-header">Shield/Lives</div>
+              <div class="stat-body hearts" id="arcade-lives">
+                ❤️ ❤️ ❤️ ❤️ ❤️
+              </div>
+            </div>
+            <div class="arcade-stat-box">
+              <div class="stat-header">Level</div>
+              <div class="stat-body neon-text-purple" id="arcade-level">1</div>
+            </div>
+          </div>
+
+          <div class="arcade-screen glass-panel" id="arcade-screen-container">
+            <div class="laser-line"></div>
+            <!-- Word objects will be dynamically injected here -->
+            
+            <div id="arcade-start-overlay" class="overlay-panel">
+              <div class="overlay-content">
+                <h2>Arcade: Laser Symbols</h2>
+                <p>Type the falling words and special characters before they breach the red laser firewall!</p>
+                <p class="symbol-highlight">Practice keys: & * ! @ # $ % ^ / . , ' ; \</p>
+                <button id="start-arcade-btn" class="action-btn">
+                  <span>⚡ Initiate System</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="arcade-gameover-overlay" class="overlay-panel hidden">
+              <div class="overlay-content">
+                <h2 class="neon-text-pink">FIREWALL BREACHED</h2>
+                <p>System offline. The symbols have corrupted the mainframe.</p>
+                <div class="final-score-box">
+                  <span>Final Score:</span>
+                  <strong class="neon-text-blue" id="arcade-final-score">000000</strong>
+                </div>
+                <button id="restart-arcade-btn" class="action-btn">
+                  <span>🔄 Reboot System</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="arcade-input-area">
+            <input type="text" id="arcade-typed-input" placeholder="Type falling words here..." autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PERFORMANCE MATRIX -->
+      <section id="stats-section" class="game-section">
+        <div class="dashboard-grid">
+          <!-- Profile Card -->
+          <div class="glass-panel stats-card highlight-card">
+            <h3>Matrix Profile</h3>
+            <div class="profile-stats">
+              <div class="p-stat">
+                <span class="p-label">High Score (Arcade)</span>
+                <span class="p-value neon-text-blue" id="stats-high-score">0</span>
+              </div>
+              <div class="p-stat">
+                <span class="p-label">Best Speed (WPM)</span>
+                <span class="p-value neon-text-pink" id="stats-best-wpm">0</span>
+              </div>
+              <div class="p-stat">
+                <span class="p-label">Average WPM</span>
+                <span class="p-value" id="stats-avg-wpm">0</span>
+              </div>
+              <div class="p-stat">
+                <span class="p-label">Average Accuracy</span>
+                <span class="p-value" id="stats-avg-accuracy">0%</span>
+              </div>
+              <div class="p-stat">
+                <span class="p-label">Tests Completed</span>
+                <span class="p-value" id="stats-total-tests">0</span>
+              </div>
+            </div>
+            <button id="clear-history-btn" class="danger-btn">Reset All Matrix Data</button>
+          </div>
+
+          <!-- History Table -->
+          <div class="glass-panel stats-card history-container">
+            <h3>Recent Sessions</h3>
+            <div class="table-wrapper">
+              <table id="history-table">
+                <thead>
+                  <tr>
+                    <th>Date/Time</th>
+                    <th>Mode</th>
+                    <th>Speed (WPM)</th>
+                    <th>Accuracy</th>
+                    <th>Errors</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody">
+                  <!-- JS will insert rows here -->
+                </tbody>
+              </table>
+              <div class="empty-table-msg" id="empty-history-msg">
+                No session logs recorded in the local buffer yet. Complete a test to synchronize data!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Interactive Visual Keyboard -->
+    <footer class="keyboard-guide glass-panel">
+      <div class="keyboard-header">
+        <span>⌨️ Touch-Typing Visual Guide</span>
+        <span class="kb-hint">Highlights keypresses & indicates the next target key</span>
+      </div>
+      <div class="keyboard" id="visual-keyboard">
+        <!-- Row 1 -->
+        <div class="keyboard-row">
+          <div class="key" data-key="Backquote" data-char="`">`</div>
+          <div class="key" data-key="Digit1" data-char="1">1</div>
+          <div class="key" data-key="Digit2" data-char="2">2</div>
+          <div class="key" data-key="Digit3" data-char="3">3</div>
+          <div class="key" data-key="Digit4" data-char="4">4</div>
+          <div class="key" data-key="Digit5" data-char="5">5</div>
+          <div class="key" data-key="Digit6" data-char="6">6</div>
+          <div class="key" data-key="Digit7" data-char="7">7</div>
+          <div class="key" data-key="Digit8" data-char="8">8</div>
+          <div class="key" data-key="Digit9" data-char="9">9</div>
+          <div class="key" data-key="Digit0" data-char="0">0</div>
+          <div class="key" data-key="Minus" data-char="-">-</div>
+          <div class="key" data-key="Equal" data-char="=">=</div>
+          <div class="key wide-key" data-key="Backspace">Backspace</div>
+        </div>
+        <!-- Row 2 -->
+        <div class="keyboard-row">
+          <div class="key wide-key" data-key="Tab">Tab</div>
+          <div class="key" data-key="KeyQ" data-char="q">Q</div>
+          <div class="key" data-key="KeyW" data-char="w">W</div>
+          <div class="key" data-key="KeyE" data-char="e">E</div>
+          <div class="key" data-key="KeyR" data-char="r">R</div>
+          <div class="key" data-key="KeyT" data-char="t">T</div>
+          <div class="key" data-key="KeyY" data-char="y">Y</div>
+          <div class="key" data-key="KeyU" data-char="u">U</div>
+          <div class="key" data-key="KeyI" data-char="i">I</div>
+          <div class="key" data-key="KeyO" data-char="o">O</div>
+          <div class="key" data-key="KeyP" data-char="p">P</div>
+          <div class="key" data-key="BracketLeft" data-char="[">[</div>
+          <div class="key" data-key="BracketRight" data-char="]">]</div>
+          <div class="key" data-key="Backslash" data-char="\">\</div>
+        </div>
+        <!-- Row 3 -->
+        <div class="keyboard-row">
+          <div class="key caps-key" data-key="CapsLock">Caps Lock</div>
+          <div class="key" data-key="KeyA" data-char="a">A</div>
+          <div class="key" data-key="KeyS" data-char="s">S</div>
+          <div class="key" data-key="KeyD" data-char="d">D</div>
+          <div class="key" data-key="KeyF" data-char="f">F</div>
+          <div class="key" data-key="KeyG" data-char="g">G</div>
+          <div class="key" data-key="KeyH" data-char="h">H</div>
+          <div class="key" data-key="KeyJ" data-char="j">J</div>
+          <div class="key" data-key="KeyK" data-char="k">K</div>
+          <div class="key" data-key="KeyL" data-char="l">L</div>
+          <div class="key" data-key="Semicolon" data-char=";">;</div>
+          <div class="key" data-key="Quote" data-char="'">'</div>
+          <div class="key wide-key" data-key="Enter">Enter</div>
+        </div>
+        <!-- Row 4 -->
+        <div class="keyboard-row">
+          <div class="key shift-key-l" data-key="ShiftLeft">Shift</div>
+          <div class="key" data-key="KeyZ" data-char="z">Z</div>
+          <div class="key" data-key="KeyX" data-char="x">X</div>
+          <div class="key" data-key="KeyC" data-char="c">C</div>
+          <div class="key" data-key="KeyV" data-char="v">V</div>
+          <div class="key" data-key="KeyB" data-char="b">B</div>
+          <div class="key" data-key="KeyN" data-char="n">N</div>
+          <div class="key" data-key="KeyM" data-char="m">M</div>
+          <div class="key" data-key="Comma" data-char=",">,</div>
+          <div class="key" data-key="Period" data-char=".">.</div>
+          <div class="key" data-key="Slash" data-char="/">/</div>
+          <div class="key shift-key-r" data-key="ShiftRight">Shift</div>
+        </div>
+        <!-- Row 5 -->
+        <div class="keyboard-row">
+          <div class="key ctrl-key" data-key="ControlLeft">Ctrl</div>
+          <div class="key ctrl-key" data-key="MetaLeft">⌘</div>
+          <div class="key ctrl-key" data-key="AltLeft">Alt</div>
+          <div class="key space-key" data-key="Space" data-char=" ">Space</div>
+          <div class="key ctrl-key" data-key="AltRight">Alt</div>
+          <div class="key ctrl-key" data-key="ControlRight">Ctrl</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
